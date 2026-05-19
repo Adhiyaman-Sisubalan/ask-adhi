@@ -71,16 +71,39 @@ export async function POST(req: Request) {
   try {
     const latestQuestion = getLatestUserQuestion(messages)
 
-    const systemWithDate = `Current date: ${new Date().toISOString().split('T')[0]}\n\n${SYSTEM_PROMPT}`
+    const today = new Date().toISOString().split('T')[0]
 
     let accumulatedAnswer = ''
 
     const result = streamText({
       model: anthropic('claude-haiku-4-5'),
-      system: systemWithDate,
-      messages: messages as ModelMessage[],
+      system: SYSTEM_PROMPT,
+      messages: [
+        // Inject date as first user-turn context before conversation history
+        {
+          role: 'user' as const,
+          content: `[Context: Today's date is ${today}]`,
+        },
+        // Assistant acknowledgement to keep conversation natural
+        {
+          role: 'assistant' as const,
+          content: 'Understood.',
+        },
+        // Actual conversation history
+        ...(messages as ModelMessage[]),
+      ],
       tools,
       stopWhen: stepCountIs(5),
+      providerOptions: {
+        anthropic: {
+          cacheControl: {
+            // Cache the system prompt — static content,
+            // eligible for ephemeral caching (5 min TTL,
+            // costs 10% on cache hit vs full price)
+            type: 'ephemeral',
+          },
+        },
+      },
       onStepFinish: ({ text }) => {
         if (text) accumulatedAnswer += text
       },
