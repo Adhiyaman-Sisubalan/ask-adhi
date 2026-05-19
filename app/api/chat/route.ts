@@ -1,5 +1,5 @@
 import { anthropic } from '@ai-sdk/anthropic'
-import { streamText, stepCountIs, type ModelMessage } from 'ai'
+import { streamText, stepCountIs, type ModelMessage, type SystemModelMessage } from 'ai'
 import { validateEnv } from '@/lib/env'
 import { checkRateLimit, recordMessage } from '@/lib/rateLimit'
 import { SYSTEM_PROMPT } from '@/lib/systemPrompt'
@@ -77,7 +77,13 @@ export async function POST(req: Request) {
 
     const result = streamText({
       model: anthropic('claude-haiku-4-5'),
-      system: SYSTEM_PROMPT,
+      system: {
+        role: 'system',
+        content: SYSTEM_PROMPT,
+        providerOptions: {
+          anthropic: { cacheControl: { type: 'ephemeral' } },
+        },
+      } satisfies SystemModelMessage,
       messages: [
         // Inject date as first user-turn context before conversation history
         {
@@ -94,16 +100,6 @@ export async function POST(req: Request) {
       ],
       tools,
       stopWhen: stepCountIs(5),
-      providerOptions: {
-        anthropic: {
-          cacheControl: {
-            // Cache the system prompt — static content,
-            // eligible for ephemeral caching (5 min TTL,
-            // costs 10% on cache hit vs full price)
-            type: 'ephemeral',
-          },
-        },
-      },
       onStepFinish: ({ text }) => {
         if (text) accumulatedAnswer += text
       },
