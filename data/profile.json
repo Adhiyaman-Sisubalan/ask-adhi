@@ -44,13 +44,13 @@
       ]
     },
     {
-      "name": "MCP Servers (Internal, CA-CIB Singapore)",
-      "description": "Engineered MCP servers for Jira and GitLab, enabling AI-assisted developer workflows across multiple teams at Crédit Agricole CIB Singapore. One of the first agentic AI tooling initiatives at the bank.",
-      "tech": ["MCP (Model Context Protocol)", "Claude API", "Jira API", "GitLab API"],
+      "name": "MCP Server Engineering",
+      "description": "Designed and built MCP servers integrating developer tooling APIs into AI-assisted workflows. Part of an early agentic AI engineering initiative in an enterprise fintech environment.",
+      "tech": ["MCP (Model Context Protocol)", "Claude API", "REST APIs"],
       "url": null,
       "highlights": [
-        "Company-wide adoption across multiple teams",
-        "One of the first agentic AI tooling initiatives at CA-CIB Singapore"
+        "Enterprise-scale adoption across multiple teams",
+        "One of the earliest MCP server implementations in a regulated financial environment"
       ]
     }
   ],
