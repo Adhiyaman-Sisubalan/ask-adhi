@@ -1,11 +1,12 @@
 export const CHIP_POOL = [
   "I'm new here — where should I start?",
-  'What can I ask you about Adhi?',
-  'Give me the quick tour',
+  'What makes this different from a normal portfolio?',
+  'How does this work — are you actually Adhi?',
+  "What can't you tell me?",
 ]
 
-export function pickChips(_n = 3): string[] {
-  return CHIP_POOL
+export function pickChips(n = 3): string[] {
+  return shuffle(CHIP_POOL).slice(0, n)
 }
 
 export const KEYWORD_CHIPS: Record<string, string[]> = {
