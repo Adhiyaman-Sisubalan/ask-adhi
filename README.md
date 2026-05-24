@@ -1,6 +1,6 @@
 # ask-adhi
 
-[![Live](https://img.shields.io/badge/live-adhiyaman--sisubalan.com-blue?style=flat-square)](https://adhiyaman-sisubalan.com) [![Next.js](https://img.shields.io/badge/Next.js-15-black?style=flat-square&logo=next.js)](https://nextjs.org) [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript)](https://www.typescriptlang.org) [![Anthropic](https://img.shields.io/badge/Claude-Haiku-CC785C?style=flat-square)](https://anthropic.com) [![Supabase](https://img.shields.io/badge/Supabase-pgvector-3ECF8E?style=flat-square&logo=supabase)](https://supabase.com) [![Vercel](https://img.shields.io/badge/Vercel-sin1-black?style=flat-square&logo=vercel)](https://vercel.com)
+[![Live](https://img.shields.io/badge/live-adhiyaman--sisubalan.com-blue?style=flat-square)](https://adhiyaman-sisubalan.com) [![Next.js](https://img.shields.io/badge/Next.js-15-black?style=flat-square&logo=next.js)](https://nextjs.org) [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript)](https://www.typescriptlang.org) [![Anthropic](https://img.shields.io/badge/Claude-Haiku-CC785C?style=flat-square)](https://anthropic.com) [![Supabase](https://img.shields.io/badge/Supabase-pgvector-3ECF8E?style=flat-square&logo=supabase)](https://supabase.com) [![Vercel](https://img.shields.io/badge/Vercel-sin1-black?style=flat-square&logo=vercel)](https://vercel.com) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
 Terminal-style portfolio chatbot. Answers questions about my work,
 projects, and experience — in first person, from a personal
@@ -126,6 +126,18 @@ Re-run `npm run ingest` any time `data/resume.txt` changes.
   personality knowledge base, UX
 - **Phase 5** — Custom domain, SEO, Search Console,
   metadata
+
+---
+
+## License & Attribution
+
+MIT License — see [LICENSE](LICENSE) for details.
+
+If you use this project as a base for your own portfolio
+chatbot, please credit the original:
+
+> Built on [ask-adhi](https://github.com/Adhiyaman-Sisubalan/ask-adhi)
+> by [Adhiyaman Sisubalan](https://adhiyaman-sisubalan.com)
 
 ---
 

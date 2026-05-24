@@ -1,10 +1,11 @@
 import { anthropic } from '@ai-sdk/anthropic'
-import { streamText, stepCountIs, type ModelMessage, type SystemModelMessage } from 'ai'
+import { streamText, stepCountIs, type ModelMessage } from 'ai'
 import { validateEnv } from '@/lib/env'
 import { checkRateLimit, recordMessage } from '@/lib/rateLimit'
 import { SYSTEM_PROMPT } from '@/lib/systemPrompt'
 import { tools } from '@/lib/tools'
 import { logQuestion } from '@/lib/questionLog'
+import { addCacheControlToMessages } from '@/lib/cacheControl'
 
 interface IncomingMessage {
   role?: unknown
@@ -73,30 +74,33 @@ export async function POST(req: Request) {
 
     const today = new Date().toISOString().split('T')[0]
 
+    // Build conversation with system as first message
+    // so providerOptions can be applied to it for caching
+    const systemMessage: ModelMessage = {
+      role: 'system',
+      content: `Current date: ${today}\n\n${SYSTEM_PROMPT}`,
+      providerOptions: {
+        anthropic: {
+          cacheControl: { type: 'ephemeral' },
+        },
+      },
+    }
+
+    // Apply incremental cache control to conversation history
+    // This caches the growing conversation prefix on each turn
+    const model = anthropic('claude-haiku-4-5')
+    const conversationMessages = addCacheControlToMessages(
+      messages as ModelMessage[],
+      model
+    )
+
     let accumulatedAnswer = ''
 
     const result = streamText({
-      model: anthropic('claude-haiku-4-5'),
-      system: {
-        role: 'system',
-        content: SYSTEM_PROMPT,
-        providerOptions: {
-          anthropic: { cacheControl: { type: 'ephemeral' } },
-        },
-      } satisfies SystemModelMessage,
+      model,
       messages: [
-        // Inject date as first user-turn context before conversation history
-        {
-          role: 'user' as const,
-          content: `[Context: Today's date is ${today}]`,
-        },
-        // Assistant acknowledgement to keep conversation natural
-        {
-          role: 'assistant' as const,
-          content: 'Understood.',
-        },
-        // Actual conversation history
-        ...(messages as ModelMessage[]),
+        systemMessage,
+        ...conversationMessages,
       ],
       tools,
       stopWhen: stepCountIs(5),
