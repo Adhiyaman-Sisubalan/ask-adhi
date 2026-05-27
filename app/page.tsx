@@ -13,6 +13,17 @@ import { pickAccent } from '@/lib/accent'
 import { pickThinkingPhrase } from '@/lib/thinkingPhrases'
 import PixelCharacter from '@/components/PixelCharacter'
 
+function getErrorMessage(status: number): string {
+  switch (status) {
+    case 401:
+      return "Looks like I'm misconfigured. Even more embarrassing than a 500. Give it a moment and try again."
+    case 500:
+      return "Something broke on my end. The irony of a developer's chatbot having a server error is not lost on me. Try again."
+    default:
+      return "Something went wrong. It's not you — probably me. Try again."
+  }
+}
+
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([])
   const [isStreaming, setIsStreaming] = useState(false)
@@ -101,7 +112,7 @@ export default function Home() {
         })
 
         if (!res.ok) {
-          let errMessage = 'An error occurred.'
+          let errMessage = getErrorMessage(res.status)
           try {
             const data = (await res.json()) as { error: string; message: string }
             errMessage = data.message ?? errMessage
@@ -166,7 +177,7 @@ export default function Home() {
         )
       } catch (err) {
         console.error('[page] send error:', err)
-        setErrorMsg('Connection error. Please try again.')
+        setErrorMsg("Lost the signal. Not ideal for a developer's portfolio — I know. Give it another shot.")
         setMessages((prev) => prev.filter((m) => m.id !== assistantId))
       } finally {
         setIsStreaming(false)
@@ -228,7 +239,7 @@ export default function Home() {
           className="px-6 py-2 font-mono text-[13px] shrink-0"
           style={{ color: '#E24B4A', borderTop: '0.5px solid var(--border-subtle)' }}
         >
-          {errorMsg}
+          <span style={{ color: 'var(--accent)' }}>! </span>{errorMsg}
         </div>
       )}
       <InputBar
