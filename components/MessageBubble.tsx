@@ -12,6 +12,7 @@ interface MessageBubbleProps {
   thinkingPhrase?: string
   globalStreaming?: boolean
   onChipSelect: (chip: string) => void
+  isLimitMessage?: boolean
 }
 
 function renderFormattedText(text: string): React.ReactNode {
@@ -43,6 +44,7 @@ export default function MessageBubble({
   thinkingPhrase,
   globalStreaming,
   onChipSelect,
+  isLimitMessage,
 }: MessageBubbleProps) {
   if (role === 'user') {
     return (
@@ -88,7 +90,18 @@ export default function MessageBubble({
           → {followUp}
         </div>
       )}
-      {showChips && chips && chips.length > 0 && (
+      {isLimitMessage && (
+        <a
+          href="https://www.linkedin.com/in/adhiyaman-sisubalan/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="limit-cta-button"
+          style={{ display: 'inline-block', alignSelf: 'flex-start' }}
+        >
+          → Connect on LinkedIn
+        </a>
+      )}
+      {!isLimitMessage && showChips && chips && chips.length > 0 && (
         <ChipRow
           chips={chips}
           variant="contextual"

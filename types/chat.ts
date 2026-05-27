@@ -5,6 +5,7 @@ export interface Message {
   timestamp: number
   chips?: string[]
   thinkingPhrase?: string
+  isLimitMessage?: boolean
 }
 
 export interface ChatSession {

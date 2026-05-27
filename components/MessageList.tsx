@@ -46,6 +46,7 @@ export default function MessageList({ messages, isStreaming, onChipSelect, initi
               thinkingPhrase={pair.assistant.thinkingPhrase}
               globalStreaming={isStreaming}
               onChipSelect={onChipSelect}
+              isLimitMessage={pair.assistant.isLimitMessage}
             />
           )}
         </div>

@@ -7,9 +7,10 @@ interface InputBarProps {
   disabled: boolean
   shouldFocus: boolean
   onTyping?: () => void
+  isLimitReached?: boolean
 }
 
-export default function InputBar({ onSubmit, disabled, shouldFocus, onTyping }: InputBarProps) {
+export default function InputBar({ onSubmit, disabled, shouldFocus, onTyping, isLimitReached }: InputBarProps) {
   const [value, setValue] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const prevShouldFocusRef = useRef<boolean>(true)
@@ -43,6 +44,26 @@ export default function InputBar({ onSubmit, disabled, shouldFocus, onTyping }: 
     if (!msg || disabled) return
     setValue('')
     onSubmit(msg)
+  }
+
+  if (isLimitReached) {
+    return (
+      <div className="shrink-0" style={{ background: 'var(--bg-primary)' }}>
+        <div className="limit-cta-bar">
+          <span className="limit-cta-text">
+            // session limit reached — but the conversation doesn&apos;t have to end here
+          </span>
+          <a
+            href="https://www.linkedin.com/in/adhiyaman-sisubalan/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="limit-cta-button"
+          >
+            → Connect on LinkedIn
+          </a>
+        </div>
+      </div>
+    )
   }
 
   return (

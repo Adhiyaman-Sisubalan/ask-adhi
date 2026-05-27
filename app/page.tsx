@@ -110,6 +110,15 @@ export default function Home() {
           }
           if (res.status === 429) {
             setIsDisabled(true)
+            const limitMsg: Message = {
+              id: uuidv4(),
+              role: 'assistant',
+              content: "That's all from me for this session — I've hit my limit. But I'm a real person behind this thing, and honestly I'm better in person anyway. If anything I said sparked a thought, let's continue it properly.",
+              timestamp: Date.now(),
+              isLimitMessage: true,
+            }
+            setMessages((prev) => [...prev.filter((m) => m.id !== assistantId), limitMsg])
+            return
           }
           setErrorMsg(errMessage)
           setMessages((prev) => prev.filter((m) => m.id !== assistantId))
@@ -227,6 +236,7 @@ export default function Home() {
         disabled={!booted || isDisabled || isStreaming}
         shouldFocus={booted && !isStreaming}
         onTyping={handleTyping}
+        isLimitReached={isDisabled}
       />
       <StatusBar
         isThinking={isStreaming}
