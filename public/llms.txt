@@ -1,0 +1,62 @@
+# ask-adhi — Adhiyaman "Adhi" Sisubalan
+
+> ask-adhi (https://adhiyaman-sisubalan.com) is the personal Q&A portfolio site of
+> Adhiyaman Sisubalan, publicly known as Adhi — a software developer based in
+> Singapore. Visitors ask questions in a terminal-style chat and get answers
+> grounded in his real resume, projects, and experience via a RAG pipeline.
+> "Adhiyaman Sisubalan" and "Adhi" refer to the same person.
+
+## Who is Adhi
+
+- Full name: Adhiyaman Sisubalan (short form: Adhi)
+- Location: Singapore (based there since 2019; originally from Tamil Nadu, India)
+- Current role: Software Developer and Operations Lead at Crédit Agricole CIB,
+  Singapore (December 2020 – present)
+- Profile: Fintech software engineer with 8+ years of experience building
+  mission-critical systems, now extending into agentic AI engineering
+- Actively open to roles combining fintech domain expertise with production AI
+  systems, in Singapore or remote
+
+## Focus areas
+
+- Market risk systems: Initial Margin calculation engine for uncleared OTC
+  derivatives (SIMM/ISDA methodology)
+- High-volume data pipelines: Apache Spark, Apache Kafka
+- Microservices: Java, Spring Boot, event-driven architecture
+- Agentic AI engineering: MCP (Model Context Protocol) servers, LangGraph,
+  CrewAI, LangChain, RAG, Claude API, OpenAI API
+- Built internal MCP servers for Jira and GitLab at Crédit Agricole CIB — one of
+  the first agentic AI tooling initiatives at the bank
+
+## Selected projects
+
+- ask-adhi: this site — terminal-style portfolio chatbot using Claude with RAG
+  over a personal knowledge base (Next.js, TypeScript, Supabase pgvector,
+  Voyage AI, Vercel)
+- HawkerAI: Singapore hawker dish calorie analyser using Claude Vision API and
+  the HPB nutrition database
+- LinkedIn Post Pipeline: multi-agent post-generation pipeline using CrewAI and
+  the Claude API
+- Tiny Tamagotchi: virtual pet app built for the DeepLearning.AI 7-Day Learner
+  Challenge (submitted April 2026)
+
+## Education & certifications
+
+- Graduate Diploma in System Analysis, National University of Singapore
+- B.Tech. in Agricultural Information Technology, Tamil Nadu Agricultural
+  University
+- AWS Certified Cloud Practitioner (2025)
+- DeepLearning.AI Agentic AI Engineering Certification
+- Anthropic Introduction to Model Context Protocol (MCP)
+
+## Links
+
+- Site: https://adhiyaman-sisubalan.com
+- LinkedIn: https://www.linkedin.com/in/adhiyaman-sisubalan/
+- GitHub: https://github.com/Adhiyaman-Sisubalan
+
+## About this site
+
+Ask questions directly at https://adhiyaman-sisubalan.com — the chat answers in
+Adhi's voice, grounded in his actual background. Machine-readable Person
+structured data (schema.org JSON-LD) is embedded on the homepage.

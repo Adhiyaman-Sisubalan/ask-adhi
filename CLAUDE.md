@@ -40,8 +40,9 @@ in his voice.
   from scratch, extend carefully
 - Google Search Console is connected — changes to metadata/sitemap can affect
   indexing, flag before large changes
-- `robots.txt` intentionally blocks AI crawlers — preserve this unless
-  explicitly told to change it
+- `robots.txt` intentionally allows all crawlers including AI crawlers/answer
+  engines (changed July 2026 for discoverability) — `public/llms.txt` exists
+  for the same reason; preserve both unless explicitly told to change them
 
 ## Guardrails (things to be careful with)
 - The system prompt governing the assistant's persona has been deliberately

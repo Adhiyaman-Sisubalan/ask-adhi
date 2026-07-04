@@ -40,7 +40,7 @@ export default function Terminal({ children, isThinking = false }: TerminalProps
         {/* Right — links + toggle */}
         <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexShrink: 0 }}>
           <a
-            href="https://linkedin.com/in/adhiyaman-sisubalan"
+            href="https://www.linkedin.com/in/adhiyaman-sisubalan/"
             target="_blank"
             rel="noopener noreferrer"
             className="hidden sm:inline"

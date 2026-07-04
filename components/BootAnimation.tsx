@@ -109,7 +109,7 @@ export function BootAnimation({ onComplete, skipAnimation = false }: BootAnimati
     <span style={{ color: 'var(--text-dim)' }}>{'─'.repeat(42)}</span>,
     <>
       <span style={{ color: 'var(--accent)' }}>✔</span>{' '}
-      <span style={{ color: 'var(--text-primary)' }}>adhi is online.</span>{' '}
+      <span style={{ color: 'var(--text-primary)' }}>Adhiyaman Sisubalan (adhi) is online.</span>{' '}
       <span style={{ color: 'var(--text-subtle)' }}>type your question below ↓</span>
     </>,
   ]
