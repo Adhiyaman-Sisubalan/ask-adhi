@@ -8,7 +8,7 @@ export default function TypingIndicator({ phrase = 'querying memory' }: TypingIn
   return (
     <div
       style={{
-        fontFamily: 'monospace',
+        fontFamily: 'var(--font-term)',
         fontSize: 13,
         lineHeight: 1.8,
         color: 'var(--text-secondary)',

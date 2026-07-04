@@ -1,24 +1,88 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 
-type Phase = 'walking' | 'typing' | 'drinking' | 'debugging'
-type Dir   = 'right' | 'left'
+type Phase =
+  | 'walking'
+  | 'typing'
+  | 'drinking'
+  | 'debugging'
+  | 'stretching'
+  | 'sleeping'
+  | 'waving'
+  | 'celebrating'
+type Dir = 'right' | 'left'
 
-const ACTIVITIES: Array<Exclude<Phase, 'walking'>> = ['typing', 'drinking', 'debugging']
+/** Rotation activities — cycled in order while the character wanders */
+const ACTIVITIES = ['typing', 'drinking', 'stretching', 'debugging', 'sleeping'] as const
+
 const WALK_BEFORE  = 7000
-const ACTIVITY_DUR = { typing: 5500, drinking: 3500, debugging: 4000 } as const
+const ACTIVITY_DUR: Record<Exclude<Phase, 'walking'>, number> = {
+  typing:      5500,
+  drinking:    3500,
+  debugging:   4000,
+  stretching:  2800,
+  sleeping:    4600,
+  waving:      2400,
+  celebrating: 1700,
+}
 const SPEED_NORMAL = 80    // px/s — outside terminal
 const SPEED_BOOST  = 400   // px/s — inside terminal
 const FRAME_DIST   = 20    // px travelled between walk-frame switches
+const WAVE_DELAY   = 1800  // ms after mount before the one-time hello wave
 
-export default function PixelCharacter() {
-  const [accent,    setAccent]    = useState('#1D9E75')
-  const [dir,       setDir]       = useState<Dir>('right')
-  const [phase,     setPhase]     = useState<Phase>('walking')
-  const [frame,     setFrame]     = useState(0)
-  const [actIdx,    setActIdx]    = useState(0)
-  const [isMobile,  setIsMobile]  = useState(false)
+// ── State machine ───────────────────────────────────────────────────────
+interface CharState {
+  phase:    Phase
+  dir:      Dir
+  actIdx:   number
+  hasWaved: boolean
+}
+
+type CharEvent =
+  | { type: 'TURN'; dir: Dir }
+  | { type: 'START_ACTIVITY' }   // walking → next rotation activity
+  | { type: 'ACTIVITY_DONE' }    // rotation activity → walking, advance rotation
+  | { type: 'WALK' }             // one-off state (wave/celebrate) → walking
+  | { type: 'WAVE' }             // one-time greeting, only from walking
+  | { type: 'CELEBRATE' }        // response landed — interrupts anything
+
+function charReducer(state: CharState, event: CharEvent): CharState {
+  switch (event.type) {
+    case 'TURN':
+      return state.dir === event.dir ? state : { ...state, dir: event.dir }
+    case 'START_ACTIVITY':
+      if (state.phase !== 'walking') return state
+      return { ...state, phase: ACTIVITIES[state.actIdx % ACTIVITIES.length] }
+    case 'ACTIVITY_DONE':
+      if (state.phase === 'walking') return state
+      return { ...state, phase: 'walking', actIdx: state.actIdx + 1 }
+    case 'WALK':
+      if (state.phase === 'walking') return state
+      return { ...state, phase: 'walking' }
+    case 'WAVE':
+      if (state.hasWaved || state.phase !== 'walking') return state
+      return { ...state, phase: 'waving', hasWaved: true }
+    case 'CELEBRATE':
+      if (state.phase === 'celebrating') return state
+      return { ...state, phase: 'celebrating' }
+  }
+}
+
+interface PixelCharacterProps {
+  /** True while the chat is streaming — a falling edge triggers a celebration */
+  isThinking?: boolean
+}
+
+export default function PixelCharacter({ isThinking = false }: PixelCharacterProps) {
+  const [accent, setAccent] = useState('#1D9E75')
+  const [frame,  setFrame]  = useState(0)
+  const [size,   setSize]   = useState<'sm' | 'md' | 'lg'>('lg')
+
+  const [state, dispatch] = useReducer(charReducer, {
+    phase: 'walking', dir: 'right', actIdx: 0, hasWaved: false,
+  })
+  const { phase, dir } = state
 
   // Activity sub-states
   const [deployPct, setDeployPct] = useState(0)
@@ -27,6 +91,8 @@ export default function PixelCharacter() {
   const [bobUp,     setBobUp]     = useState(false)
   const [showBug,   setShowBug]   = useState(false)
   const [showDone,  setShowDone]  = useState(false)
+  const [stretchUp, setStretchUp] = useState(false)
+  const [waveUp,    setWaveUp]    = useState(false)
 
   // ── Refs ──────────────────────────────────────────────────────────────
   /** The moving wrapper div — left is set directly, bypassing React renders */
@@ -37,8 +103,6 @@ export default function PixelCharacter() {
   const dirRef          = useRef<Dir>('right')
   /** Mirrors phase state for RAF closure access */
   const phaseRef        = useRef<Phase>('walking')
-  /** Mirrors actIdx state for RAF closure access */
-  const actIdxRef       = useRef(0)
   /** True when an activity trigger was deferred because char was in terminal */
   const actDeferredRef  = useRef(false)
   /** {left, right} pixel bounds of the terminal element */
@@ -49,11 +113,12 @@ export default function PixelCharacter() {
   const lastTimeRef     = useRef(0)
   /** Active RAF id */
   const rafRef          = useRef<number | null>(null)
+  /** Previous isThinking value — falling edge triggers celebration */
+  const prevThinkingRef = useRef(false)
 
   // Keep refs in sync with state (called every render)
   dirRef.current   = dir
   phaseRef.current = phase
-  actIdxRef.current = actIdx
 
   // ── Init ──────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -62,14 +127,15 @@ export default function PixelCharacter() {
       .getPropertyValue('--accent').trim()
     if (col) setAccent(col)
 
-    // Terminal bounds + mobile flag
+    // Terminal bounds + viewport size tier
     const updateBounds = () => {
       const el = document.querySelector('[data-pixel-avoid] > div')
       if (el) {
         const rect = el.getBoundingClientRect()
         termBoundsRef.current = { left: rect.left, right: rect.right }
       }
-      setIsMobile(window.innerWidth < 640)
+      const w = window.innerWidth
+      setSize(w < 480 ? 'sm' : w < 768 ? 'md' : 'lg')
     }
     updateBounds()
     window.addEventListener('resize', updateBounds)
@@ -79,8 +145,22 @@ export default function PixelCharacter() {
       wrapperRef.current.style.left = `${xRef.current}px`
     }
 
-    return () => window.removeEventListener('resize', updateBounds)
+    // One-time hello wave shortly after arriving on screen
+    const waveTimer = setTimeout(() => dispatch({ type: 'WAVE' }), WAVE_DELAY)
+
+    return () => {
+      window.removeEventListener('resize', updateBounds)
+      clearTimeout(waveTimer)
+    }
   }, [])
+
+  // ── Celebrate when a response lands (isThinking true → false) ─────────
+  useEffect(() => {
+    if (prevThinkingRef.current && !isThinking) {
+      dispatch({ type: 'CELEBRATE' })
+    }
+    prevThinkingRef.current = isThinking
+  }, [isThinking])
 
   // ── Walking — rAF-based ───────────────────────────────────────────────
   useEffect(() => {
@@ -119,10 +199,10 @@ export default function PixelCharacter() {
       // Boundary reversal
       if (nextX >= maxX) {
         nextX = maxX
-        if (dirRef.current !== 'left') { dirRef.current = 'left'; setDir('left') }
+        if (dirRef.current !== 'left') { dirRef.current = 'left'; dispatch({ type: 'TURN', dir: 'left' }) }
       } else if (nextX <= minX) {
         nextX = minX
-        if (dirRef.current !== 'right') { dirRef.current = 'right'; setDir('right') }
+        if (dirRef.current !== 'right') { dirRef.current = 'right'; dispatch({ type: 'TURN', dir: 'right' }) }
       }
 
       xRef.current = nextX
@@ -144,7 +224,7 @@ export default function PixelCharacter() {
       if (!nowInTerminal && actDeferredRef.current) {
         actDeferredRef.current = false
         stopRAF()
-        setPhase(ACTIVITIES[actIdxRef.current % 3])
+        dispatch({ type: 'START_ACTIVITY' })
         return   // do not schedule next frame
       }
 
@@ -161,11 +241,22 @@ export default function PixelCharacter() {
         actDeferredRef.current = true   // RAF loop will pick this up on exit
       } else {
         stopRAF()
-        setPhase(ACTIVITIES[actIdxRef.current % 3])
+        dispatch({ type: 'START_ACTIVITY' })
       }
     }, WALK_BEFORE)
 
     return () => { stopRAF(); clearTimeout(actTimer) }
+  }, [phase])
+
+  // ── Timed phase end — every non-walking phase returns to walking ──────
+  useEffect(() => {
+    if (phase === 'walking') return
+    const oneOff = phase === 'waving' || phase === 'celebrating'
+    const t = setTimeout(
+      () => dispatch({ type: oneOff ? 'WALK' : 'ACTIVITY_DONE' }),
+      ACTIVITY_DUR[phase]
+    )
+    return () => clearTimeout(t)
   }, [phase])
 
   // ── Typing ────────────────────────────────────────────────────────────
@@ -182,9 +273,7 @@ export default function PixelCharacter() {
     }, 80)
 
     const t1 = setTimeout(() => setDeployed(true), 2300)
-    const t2 = setTimeout(() => { setActIdx(i => i + 1); setPhase('walking') }, ACTIVITY_DUR.typing)
-
-    return () => { clearInterval(prog); clearTimeout(t1); clearTimeout(t2) }
+    return () => { clearInterval(prog); clearTimeout(t1) }
   }, [phase])
 
   // ── Drinking ──────────────────────────────────────────────────────────
@@ -192,8 +281,7 @@ export default function PixelCharacter() {
     if (phase !== 'drinking') return
     setCupTilted(false)
     const t1 = setTimeout(() => setCupTilted(true), 700)
-    const t2 = setTimeout(() => { setActIdx(i => i + 1); setPhase('walking') }, ACTIVITY_DUR.drinking)
-    return () => { clearTimeout(t1); clearTimeout(t2) }
+    return () => clearTimeout(t1)
   }, [phase])
 
   // ── Debugging ─────────────────────────────────────────────────────────
@@ -205,9 +293,23 @@ export default function PixelCharacter() {
 
     const bobInterval = setInterval(() => setBobUp(b => !b), 380)
     const t1 = setTimeout(() => { setShowBug(false); setShowDone(true) }, 3000)
-    const t2 = setTimeout(() => { setActIdx(i => i + 1); setPhase('walking') }, ACTIVITY_DUR.debugging)
+    return () => { clearInterval(bobInterval); clearTimeout(t1) }
+  }, [phase])
 
-    return () => { clearInterval(bobInterval); clearTimeout(t1); clearTimeout(t2) }
+  // ── Stretching — arms pump up and down ────────────────────────────────
+  useEffect(() => {
+    if (phase !== 'stretching') return
+    setStretchUp(true)
+    const iv = setInterval(() => setStretchUp(u => !u), 700)
+    return () => { clearInterval(iv); setStretchUp(false) }
+  }, [phase])
+
+  // ── Waving — hand bobs while greeting ─────────────────────────────────
+  useEffect(() => {
+    if (phase !== 'waving') return
+    setWaveUp(true)
+    const iv = setInterval(() => setWaveUp(u => !u), 220)
+    return () => { clearInterval(iv); setWaveUp(false) }
   }, [phase])
 
   // ── Derived ───────────────────────────────────────────────────────────
@@ -218,13 +320,25 @@ export default function PixelCharacter() {
   const SKIN = '#c68642'
   const PANT = '#2a2a3a'
   const SHOE = '#111111'
+  const CONF = [accent, '#E24B4A', '#F2C94C', accent, '#F2C94C', '#E24B4A']
 
   const lLegY  = frame === 0 ? 33 : 37
   const rLegY  = frame === 0 ? 37 : 33
-  const headDY = phase === 'debugging' && bobUp ? -3 : 0
+  const headDY =
+    phase === 'debugging' && bobUp ? -3 :
+    phase === 'sleeping'           ?  2 : 0
 
-  const scale = isMobile ? 0.6 : 1
-  const gndH  = isMobile ? 40  : 64
+  // Eyes close to slits while sleeping
+  const eyeH = phase === 'sleeping' ? 1 : 4
+  const eyeY = phase === 'sleeping' ? 16 : 13
+
+  // Arm poses: both up for stretch pumps & celebration, right up for waving
+  const armsUp     = (phase === 'stretching' && stretchUp) || phase === 'celebrating'
+  const rightWave  = phase === 'waving'
+  const waveArmY   = waveUp ? 12 : 14
+
+  const scale = size === 'sm' ? 0.55 : size === 'md' ? 0.75 : 1
+  const gndH  = size === 'sm' ? 36   : size === 'md' ? 48   : 64
 
   return (
     <div
@@ -356,33 +470,106 @@ export default function PixelCharacter() {
           </svg>
         )}
 
+        {/* ── WAVING overlay — pixel speech bubble ── */}
+        {phase === 'waving' && (
+          <div
+            style={{
+              position:   'absolute',
+              bottom:     60,
+              left:       30,
+              fontFamily: 'var(--font-term)',
+              fontSize:   11,
+              lineHeight: 1,
+              color:      accent,
+              border:     `2px solid ${accent}`,
+              background: 'var(--bg-primary)',
+              padding:    '3px 6px',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            hi!
+          </div>
+        )}
+
+        {/* ── SLEEPING overlay — floating zzz ── */}
+        {phase === 'sleeping' && (
+          <div style={{ position: 'absolute', bottom: 52, left: 28, fontFamily: 'var(--font-term)', color: accent }}>
+            <span className="pixel-zzz pixel-zzz-1" style={{ position: 'absolute', left: 0,  bottom: 0, fontSize: 9  }}>z</span>
+            <span className="pixel-zzz pixel-zzz-2" style={{ position: 'absolute', left: 8,  bottom: 4, fontSize: 11 }}>z</span>
+            <span className="pixel-zzz pixel-zzz-3" style={{ position: 'absolute', left: 17, bottom: 8, fontSize: 13 }}>z</span>
+          </div>
+        )}
+
+        {/* ── CELEBRATING overlay — pixel confetti ── */}
+        {phase === 'celebrating' && (
+          <svg
+            width="72" height="50" viewBox="0 0 72 50"
+            style={{ position: 'absolute', bottom: 36, left: -16,
+                     overflow: 'visible', imageRendering: 'pixelated' }}
+          >
+            {CONF.map((fill, i) => (
+              <rect
+                key={i}
+                x={4 + i * 12}
+                y={i % 2 === 0 ? 34 : 42}
+                width="4" height="4" fill={fill}
+                className="pixel-confetti"
+                style={{ animationDelay: `${i * 0.09}s` }}
+              />
+            ))}
+          </svg>
+        )}
+
         {/* ── CHARACTER SVG ── */}
-        <svg
-          width="40" height="56" viewBox="0 0 40 56"
-          style={{
-            imageRendering: 'pixelated',
-            display:        'block',
-            transform:      dir === 'left' ? 'scaleX(-1)' : 'none',
-          }}
-        >
-          <rect x="10" y={0  + headDY} width="20" height="8"  fill={HAIR} />
-          <rect x="8"  y={8  + headDY} width="24" height="16" fill={SKIN} />
-          <rect x="12" y={13 + headDY} width="4"  height="4"  fill={HAIR} />
-          <rect x="24" y={13 + headDY} width="4"  height="4"  fill={HAIR} />
-          <rect x="8"  y="24"          width="24" height="12" fill={accent} />
-          <g className={phase === 'typing' ? 'pixel-typing-arm' : ''}>
-            <rect x="2" y="24" width="8" height="10" fill={accent} />
-            <rect x="2" y="32" width="8" height="4"  fill={SKIN}   />
-          </g>
-          <g className={phase === 'typing' ? 'pixel-typing-arm' : ''} style={{ animationDelay: '0.14s' }}>
-            <rect x="30" y="24" width="8" height="10" fill={accent} />
-            <rect x="30" y="32" width="8" height="4"  fill={SKIN}   />
-          </g>
-          <rect x="10" y={lLegY}      width="9"  height="14" fill={PANT} />
-          <rect x="8"  y={lLegY + 12} width="13" height="6"  fill={SHOE} />
-          <rect x="21" y={rLegY}      width="9"  height="14" fill={PANT} />
-          <rect x="19" y={rLegY + 12} width="13" height="6"  fill={SHOE} />
-        </svg>
+        {/* Jump animation lives on this div so it never fights the scaleX flip on the svg */}
+        <div className={phase === 'celebrating' ? 'pixel-celebrate' : undefined}>
+          <svg
+            width="40" height="56" viewBox="0 0 40 56"
+            style={{
+              imageRendering: 'pixelated',
+              display:        'block',
+              overflow:       'visible',
+              transform:      dir === 'left' ? 'scaleX(-1)' : 'none',
+            }}
+          >
+            <rect x="10" y={0  + headDY} width="20" height="8"  fill={HAIR} />
+            <rect x="8"  y={8  + headDY} width="24" height="16" fill={SKIN} />
+            <rect x="12" y={eyeY + headDY} width="4" height={eyeH} fill={HAIR} />
+            <rect x="24" y={eyeY + headDY} width="4" height={eyeH} fill={HAIR} />
+            <rect x="8"  y="24"          width="24" height="12" fill={accent} />
+
+            {/* Left arm — raised overhead when stretching / celebrating */}
+            {armsUp ? (
+              <>
+                <rect x="2" y="14" width="8" height="10" fill={accent} />
+                <rect x="2" y="10" width="8" height="4"  fill={SKIN}   />
+              </>
+            ) : (
+              <g className={phase === 'typing' ? 'pixel-typing-arm' : ''}>
+                <rect x="2" y="24" width="8" height="10" fill={accent} />
+                <rect x="2" y="32" width="8" height="4"  fill={SKIN}   />
+              </g>
+            )}
+
+            {/* Right arm — raised for stretch/celebrate, bobbing for the wave */}
+            {armsUp || rightWave ? (
+              <>
+                <rect x="30" y={rightWave ? waveArmY     : 14} width="8" height="10" fill={accent} />
+                <rect x="30" y={rightWave ? waveArmY - 4 : 10} width="8" height="4"  fill={SKIN}   />
+              </>
+            ) : (
+              <g className={phase === 'typing' ? 'pixel-typing-arm' : ''} style={{ animationDelay: '0.14s' }}>
+                <rect x="30" y="24" width="8" height="10" fill={accent} />
+                <rect x="30" y="32" width="8" height="4"  fill={SKIN}   />
+              </g>
+            )}
+
+            <rect x="10" y={lLegY}      width="9"  height="14" fill={PANT} />
+            <rect x="8"  y={lLegY + 12} width="13" height="6"  fill={SHOE} />
+            <rect x="21" y={rLegY}      width="9"  height="14" fill={PANT} />
+            <rect x="19" y={rLegY + 12} width="13" height="6"  fill={SHOE} />
+          </svg>
+        </div>
       </div>
     </div>
   )

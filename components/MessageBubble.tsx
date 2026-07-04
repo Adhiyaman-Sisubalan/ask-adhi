@@ -73,7 +73,7 @@ function renderProjectCards(text: string): React.ReactNode {
             style={{
               border: '0.5px solid var(--accent)',
               padding: '12px 16px',
-              fontFamily: 'monospace',
+              fontFamily: 'var(--font-term)',
               fontSize: 13,
               display: 'flex',
               flexDirection: 'column',
@@ -131,7 +131,7 @@ function renderSkillCards(text: string): React.ReactNode {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {Object.entries(skills).map(([category, items], i) => (
-          <div key={i} style={{ fontFamily: 'monospace', fontSize: 13 }}>
+          <div key={i} style={{ fontFamily: 'var(--font-term)', fontSize: 13 }}>
             <div style={{ color: 'var(--accent)', fontWeight: 700, marginBottom: 6 }}>
               // {category.replace(/_/g, ' ')}
             </div>
@@ -173,7 +173,7 @@ function renderExperienceCards(text: string): React.ReactNode {
             style={{
               border: '0.5px solid var(--accent)',
               padding: '12px 16px',
-              fontFamily: 'monospace',
+              fontFamily: 'var(--font-term)',
               fontSize: 13,
               display: 'flex',
               flexDirection: 'column',
@@ -263,10 +263,10 @@ export default function MessageBubble({
   if (role === 'user') {
     return (
       <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-        <span style={{ color: 'var(--accent)', fontFamily: 'monospace', fontSize: 14, flexShrink: 0 }}>
+        <span style={{ color: 'var(--accent)', fontFamily: 'var(--font-term)', fontSize: 14, flexShrink: 0 }}>
           ❯
         </span>
-        <span style={{ fontFamily: 'monospace', fontSize: 14, color: 'var(--text-primary)', lineHeight: 1.7 }}>
+        <span style={{ fontFamily: 'var(--font-term)', fontSize: 14, color: 'var(--text-primary)', lineHeight: 1.7 }}>
           {content}
         </span>
       </div>
@@ -309,13 +309,13 @@ export default function MessageBubble({
           if (cards) return cards
         }
         return (
-          <div style={{ fontFamily: 'monospace', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.75 }}>
+          <div style={{ fontFamily: 'var(--font-term)', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.75 }}>
             {renderFormattedText(bodyText)}
           </div>
         )
       })()}
       {followUp && (
-        <div style={{ fontFamily: 'monospace', fontSize: 13, color: 'var(--accent)', fontStyle: 'italic' }}>
+        <div style={{ fontFamily: 'var(--font-term)', fontSize: 13, color: 'var(--accent)', fontStyle: 'italic' }}>
           → {followUp}
         </div>
       )}

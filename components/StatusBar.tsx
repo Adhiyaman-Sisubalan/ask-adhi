@@ -142,7 +142,7 @@ function MiniPixelCharacter({ state, accent, microState, onMicroComplete }: Mini
           style={{
             position: 'absolute', left: 26, top: '50%',
             transform: 'translateY(-50%)',
-            fontFamily: 'monospace', fontSize: 9,
+            fontFamily: 'var(--font-term)', fontSize: 9,
             color: accent, whiteSpace: 'nowrap', letterSpacing: 1,
           }}
         >
@@ -172,7 +172,7 @@ function MiniPixelCharacter({ state, accent, microState, onMicroComplete }: Mini
           className="mini-zzz"
           style={{
             position: 'absolute', top: -8, right: -4,
-            fontFamily: 'monospace', fontSize: 8,
+            fontFamily: 'var(--font-term)', fontSize: 8,
             color: 'var(--text-dim)', whiteSpace: 'nowrap',
           }}
         >
@@ -188,7 +188,7 @@ function MiniPixelCharacter({ state, accent, microState, onMicroComplete }: Mini
           aria-hidden="true"
           style={{
             position: 'absolute', left: 0, top: '50%',
-            fontFamily: 'monospace', fontSize: 10,
+            fontFamily: 'var(--font-term)', fontSize: 10,
             color: accent,
             opacity: bugFlash ? 0 : 0.7,
             animation: 'bug-crawl 4s linear forwards',
@@ -207,7 +207,7 @@ function MiniPixelCharacter({ state, accent, microState, onMicroComplete }: Mini
           aria-hidden="true"
           style={{
             position: 'absolute', left: 6, top: -12,
-            fontFamily: 'monospace', fontSize: 10,
+            fontFamily: 'var(--font-term)', fontSize: 10,
             color: accent, whiteSpace: 'nowrap',
           }}
         >
@@ -474,7 +474,8 @@ export function StatusBar({
       style={{
         background:     'var(--statusbar-bg)',
         borderTop:      '0.5px solid var(--border)',
-        padding:        '5px 20px',
+        // Bottom inset keeps the bar clear of the iOS home indicator
+        padding:        '5px 20px calc(5px + env(safe-area-inset-bottom, 0px))',
         display:        'flex',
         alignItems:     'center',
         justifyContent: 'space-between',
@@ -495,7 +496,7 @@ export function StatusBar({
         </div>
 
         {/* Status text */}
-        <span style={{ fontFamily: 'monospace', fontSize: 11, color: statusColor }}>
+        <span style={{ fontFamily: 'var(--font-term)', fontSize: 11, color: statusColor }}>
           {statusText}
         </span>
       </div>
@@ -503,7 +504,7 @@ export function StatusBar({
       {/* Right — message counter */}
       <span
         style={{
-          fontFamily: 'monospace', fontSize: 11,
+          fontFamily: 'var(--font-term)', fontSize: 11,
           color: 'var(--border)', flexShrink: 0, marginLeft: 8,
         }}
       >

@@ -31,7 +31,7 @@ export default function Terminal({ children, isThinking = false }: TerminalProps
         }}
       >
         {/* Left — brand */}
-        <span style={{ fontFamily: 'monospace', fontSize: 13, color: 'var(--text-secondary)', flexShrink: 0 }}>
+        <span style={{ fontFamily: 'var(--font-term)', fontSize: 13, color: 'var(--text-secondary)', flexShrink: 0 }}>
           adhi<span style={{ color: 'var(--accent)' }}>@</span>portfolio
         </span>
 
@@ -40,11 +40,11 @@ export default function Terminal({ children, isThinking = false }: TerminalProps
         {/* Right — links + toggle */}
         <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexShrink: 0 }}>
           <a
-            href="https://linkedin.com/in/adhiyaman-sisubalan"
+            href="https://www.linkedin.com/in/adhiyaman-sisubalan/"
             target="_blank"
             rel="noopener noreferrer"
             className="hidden sm:inline"
-            style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--text-muted)', textDecoration: 'none' }}
+            style={{ fontFamily: 'var(--font-term)', fontSize: 12, color: 'var(--text-muted)', textDecoration: 'none' }}
           >
             linkedin ↗
           </a>
@@ -53,7 +53,7 @@ export default function Terminal({ children, isThinking = false }: TerminalProps
             target="_blank"
             rel="noopener noreferrer"
             className="hidden sm:inline"
-            style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--text-muted)', textDecoration: 'none' }}
+            style={{ fontFamily: 'var(--font-term)', fontSize: 12, color: 'var(--text-muted)', textDecoration: 'none' }}
           >
             github ↗
           </a>
@@ -66,7 +66,7 @@ export default function Terminal({ children, isThinking = false }: TerminalProps
               cursor: 'pointer',
               color: 'var(--text-muted)',
               fontSize: 14,
-              fontFamily: 'monospace',
+              fontFamily: 'var(--font-term)',
               padding: 0,
               minWidth: 44,
               minHeight: 44,

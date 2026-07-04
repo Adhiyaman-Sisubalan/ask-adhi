@@ -12,7 +12,7 @@ export default function ChipRow({ chips, variant, onSelect, disabled }: ChipRowP
 
   return (
     <div
-      className="flex flex-wrap gap-1 sm:gap-2 mt-3"
+      className="chip-row gap-1 sm:gap-2 mt-3"
       role="list"
       aria-label={variant === 'initial' ? 'Suggested questions' : 'Follow-up suggestions'}
     >

@@ -35,7 +35,7 @@
     },
     {
       "name": "Tiny Tamagotchi",
-      "description": "Virtual pet app built for the DeepLearning.AI 7-Day Learner Challenge, submitted April 2025. Built using spec-driven development via Claude Code.",
+      "description": "Virtual pet app built for the DeepLearning.AI 7-Day Learner Challenge, submitted April 2026. Built using spec-driven development via Claude Code.",
       "tech": ["React", "TypeScript", "Vite", "Tailwind CSS", "Zustand"],
       "url": null,
       "highlights": [

@@ -109,7 +109,7 @@ export function BootAnimation({ onComplete, skipAnimation = false }: BootAnimati
     <span style={{ color: 'var(--text-dim)' }}>{'─'.repeat(42)}</span>,
     <>
       <span style={{ color: 'var(--accent)' }}>✔</span>{' '}
-      <span style={{ color: 'var(--text-primary)' }}>adhi is online.</span>{' '}
+      <span style={{ color: 'var(--text-primary)' }}>Adhiyaman Sisubalan (adhi) is online.</span>{' '}
       <span style={{ color: 'var(--text-subtle)' }}>type your question below ↓</span>
     </>,
   ]
@@ -120,7 +120,7 @@ export function BootAnimation({ onComplete, skipAnimation = false }: BootAnimati
         <div key={i}>
           <div
             style={{
-              fontFamily: 'monospace',
+              fontFamily: 'var(--font-term)',
               fontSize: 13,
               lineHeight: 1.9,
               opacity: visibleLines.includes(i) ? 1 : 0,
@@ -143,7 +143,7 @@ export function BootAnimation({ onComplete, skipAnimation = false }: BootAnimati
               <div style={{ height: 3, borderRadius: 2, background: 'var(--border-subtle)', overflow: 'hidden', flex: 1, maxWidth: 200 }}>
                 <div style={{ height: '100%', width: `${bar1Width}%`, background: 'var(--accent)', borderRadius: 2 }} />
               </div>
-              <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--text-muted)', minWidth: 34 }}>
+              <span style={{ fontFamily: 'var(--font-term)', fontSize: 12, color: 'var(--text-muted)', minWidth: 34 }}>
                 {bar1Pct}%
               </span>
             </div>
@@ -162,7 +162,7 @@ export function BootAnimation({ onComplete, skipAnimation = false }: BootAnimati
               <div style={{ height: 3, borderRadius: 2, background: 'var(--border-subtle)', overflow: 'hidden', flex: 1, maxWidth: 200 }}>
                 <div style={{ height: '100%', width: `${bar2Width}%`, background: 'var(--accent)', borderRadius: 2 }} />
               </div>
-              <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--text-muted)', minWidth: 34 }}>
+              <span style={{ fontFamily: 'var(--font-term)', fontSize: 12, color: 'var(--text-muted)', minWidth: 34 }}>
                 {bar2Pct}%
               </span>
             </div>
