@@ -10,8 +10,11 @@ interface InputBarProps {
   isLimitReached?: boolean
 }
 
+const TAP_HINT_KEY = 'askadhi-tap-hint-done'
+
 export default function InputBar({ onSubmit, disabled, shouldFocus, onTyping, isLimitReached }: InputBarProps) {
   const [value, setValue] = useState('')
+  const [showTapHint, setShowTapHint] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const prevShouldFocusRef = useRef<boolean>(true)
   const isTyping = value.length > 0
@@ -21,6 +24,14 @@ export default function InputBar({ onSubmit, disabled, shouldFocus, onTyping, is
     const isMobile = window.matchMedia('(max-width: 640px)').matches
     if (!isMobile) {
       inputRef.current?.focus()
+    }
+    // One-time "tap to send" hint for first-time mobile visitors
+    if (isMobile) {
+      try {
+        if (!localStorage.getItem(TAP_HINT_KEY)) setShowTapHint(true)
+      } catch {
+        // localStorage unavailable (private mode) — skip the hint
+      }
     }
   }, [])
 
@@ -42,6 +53,14 @@ export default function InputBar({ onSubmit, disabled, shouldFocus, onTyping, is
   function submit() {
     const msg = value.trim()
     if (!msg || disabled) return
+    if (showTapHint) {
+      setShowTapHint(false)
+      try {
+        localStorage.setItem(TAP_HINT_KEY, '1')
+      } catch {
+        // localStorage unavailable — hint simply reappears next visit
+      }
+    }
     setValue('')
     onSubmit(msg)
   }
@@ -67,7 +86,12 @@ export default function InputBar({ onSubmit, disabled, shouldFocus, onTyping, is
   }
 
   return (
-    <div className="shrink-0" style={{ borderTop: '0.5px solid var(--border-subtle)', background: 'var(--bg-primary)' }}>
+    <div className="shrink-0 relative" style={{ borderTop: '0.5px solid var(--border-subtle)', background: 'var(--bg-primary)' }}>
+      {showTapHint && isTyping && (
+        <div className="tap-hint sm:hidden" aria-hidden="true">
+          tap ↑ to send
+        </div>
+      )}
       <div className="input-hint px-[22px] pt-2">
         <span className="hidden sm:inline">
           // Ask me anything — work, opinions, what I&apos;m building, or what I think about AI
@@ -109,7 +133,7 @@ export default function InputBar({ onSubmit, disabled, shouldFocus, onTyping, is
           [enter ↵]
         </span>
         <button
-          className="flex sm:hidden items-center justify-center w-11 h-11 rounded-full shrink-0 transition-opacity"
+          className="send-btn flex sm:hidden items-center justify-center w-11 h-11 rounded-full shrink-0 transition-opacity"
           style={{
             background: disabled || !value.trim() ? 'var(--border)' : 'var(--accent)',
             opacity: disabled ? 0.4 : 1,

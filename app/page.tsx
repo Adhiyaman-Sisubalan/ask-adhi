@@ -13,6 +13,13 @@ import { pickAccent } from '@/lib/accent'
 import { pickThinkingPhrase } from '@/lib/thinkingPhrases'
 import PixelCharacter from '@/components/PixelCharacter'
 
+const GREETINGS = [
+  "sup, I'm Adhi's AI twin 👾",
+  "ask me anything — I don't bite (usually) 🤖",
+  'yo! built in Singapore, powered by Claude ☕',
+  "hi there! ask me about Adhi's work 🚀",
+]
+
 function getErrorMessage(status: number): string {
   switch (status) {
     case 401:
@@ -33,6 +40,7 @@ export default function Home() {
   const [checked, setChecked] = useState(false)
   const [skipAnimation, setSkipAnimation] = useState(false)
   const [initialChips] = useState<string[]>(() => pickChips(3))
+  const [greeting, setGreeting] = useState<string | null>(null)
   const handleBootComplete = useCallback(() => setBooted(true), [])
 
   const [isTyping, setIsTyping] = useState(false)
@@ -54,6 +62,8 @@ export default function Home() {
   useEffect(() => {
     const accent = pickAccent()
     document.documentElement.style.setProperty('--accent', accent.hex)
+    // Client-only so SSR markup never carries a random greeting
+    setGreeting(GREETINGS[Math.floor(Math.random() * GREETINGS.length)])
     if (sessionStorage.getItem('booted') === 'true') {
       setSkipAnimation(true)
       setBooted(true)
@@ -206,6 +216,7 @@ export default function Home() {
           padding: '22px 24px',
           paddingBottom: 68,
           gap: 4,
+          WebkitOverflowScrolling: 'touch',
         }}
       >
         <BootAnimation
@@ -229,6 +240,7 @@ export default function Home() {
             isStreaming={isStreaming}
             onChipSelect={sendMessage}
             initialChips={initialChips}
+            greeting={greeting}
           />
         </div>
       </div>
@@ -257,7 +269,7 @@ export default function Home() {
       />
     </Terminal>
     </div>
-    <PixelCharacter />
+    <PixelCharacter isThinking={isStreaming} />
     </>
   )
 }

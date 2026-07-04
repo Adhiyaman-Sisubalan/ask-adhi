@@ -12,6 +12,10 @@ const geistMono = Geist_Mono({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // Extend under the iOS notch/home bar so env(safe-area-inset-*) works
+  viewportFit: 'cover',
+  // Shrink the layout when the mobile keyboard opens — keeps the input pinned above it
+  interactiveWidget: 'resizes-content',
 }
 
 export const metadata: Metadata = {

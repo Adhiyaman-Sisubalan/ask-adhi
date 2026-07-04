@@ -21,7 +21,7 @@ export default function Error({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontFamily: 'monospace',
+        fontFamily: 'var(--font-term)',
         padding: '2rem',
       }}
     >
@@ -42,7 +42,7 @@ export default function Error({
             padding: '4px 12px',
             borderRadius: 3,
             cursor: 'pointer',
-            fontFamily: 'monospace',
+            fontFamily: 'var(--font-term)',
           }}
         >
           ↺ try again

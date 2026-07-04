@@ -9,7 +9,7 @@ export function ErrorMessage({ message, onDismiss }: ErrorMessageProps) {
       <p
         style={{
           color: '#E24B4A',
-          fontFamily: 'monospace',
+          fontFamily: 'var(--font-term)',
           fontSize: 12,
           margin: 0,
         }}
@@ -24,7 +24,7 @@ export function ErrorMessage({ message, onDismiss }: ErrorMessageProps) {
             border: 'none',
             color: '#555',
             fontSize: 11,
-            fontFamily: 'monospace',
+            fontFamily: 'var(--font-term)',
             cursor: 'pointer',
             padding: 0,
             textAlign: 'left',
